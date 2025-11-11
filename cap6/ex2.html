@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Descubra o número JOGO</title>
+    <style>
+    .oculta { display: none; }
+    .exibe { display: inline; }
+    .italico { font-style: italic; }
+  </style>
+</head>
+<body>
+    <h1>Descubra o número!</h1>
+    <form>
+        <p>Número:
+            <input type="number" id="inNumero" min="1" max="100" required autofocus>
+            <input type="submit" id="btSubmit" value="Chutar">
+            <input type="button" id="btNovo" value="Novo Jogo" class="oculta">
+        </p>
+    </form>
+    <h3>Erros: <span id="outErros">0</span></h3>
+    <h3>Chances: <span id="outChances">6</span></h3>
+    <h3 id="outDicas" class="italico">Dica: É um número entre 1 a 100</h3>
+    
+    <script>
+        const frm = document.querySelector("form");
+        const respErros = document.getElementById("outErros");
+        const respChances = document.getElementById("outChances");
+        const respDicas = document.getElementById("outDicas");
+
+        const erros = [];
+        const sorteado = Math.floor(Math.random() * 100) + 1;//numero aleatorio entre 1 e 100
+        const CHANCES = 6;
+
+        frm.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const numero = Number(frm.inNumero.value);//obtem o numero
+            if (numero == sorteado) {
+                respDicas.innerText = "Parabéns! Número sorteado é " + sorteado;
+                frm.btSubmit.disabled = true; //troca status do botao
+                frm.btNovo.className = ""; //exibe o botao novo jogo
+            } else {
+                if (erros.includes(numero)){//se número ja foi apostado
+                    alert("Número " + numero + " já foi apostado, tente outro!");
+                } else {
+                    erros.push(numero); //add numero no array
+                    const numErros = erros.length; //obtem tamnho do array
+                    const numChances = CHANCES - numErros; //calcula as chances
+                    //exibe erros e chances
+                    respErros.innerText = `${numErros} (${erros.join(", ")})`;
+                    respChances.innerText = numChances;
+                    if (numChances == 0) {
+                        alert ("Suas chances acabaram! Número sorteado é " + sorteado);
+                        frm.btSubmit.disabled = true; //desabilita o botao
+                        frm.btNovo.className = "exibe"; //exibe o botao novo jogo
+                        respDicas.innerText = "Game Over! Número sorteado é " + sorteado;
+                    } else {
+                        const dica = numero < sorteado ? "maior" : "menor";
+                        respDicas.innerText = "Dica: Tente um número " + dica + " que " + numero;
+                    }
+                }
+            }
+            frm.btNovo.addEventListener("click", () => {
+                location.reload();//recarrega a pagina
+            });
+            frm.inNumero.value = "";
+            frm.inNumero.focus();
+        });
+    </script>
+</body>
+</html>
